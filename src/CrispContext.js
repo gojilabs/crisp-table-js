@@ -73,6 +73,11 @@ const objToFragmentParams = (obj) => {
   }
 }
 
+const addValueRenderer = (column) => ({
+  valueRenderer: new ValueRenderer(column),
+  ...column,
+})
+
 class CrispProvider extends React.Component {
   defaultColumns = []
 
@@ -80,10 +85,7 @@ class CrispProvider extends React.Component {
     super(props)
 
     const tableData = { ...props, ...fragmentParamsToState(props) }
-    tableData.columns = props.columns.map((column) => ({
-      valueRenderer: new ValueRenderer(column),
-      ...column,
-    }))
+    tableData.columns = props.columns.map(addValueRenderer)
 
     this.state = {
       csvData: [],
@@ -210,7 +212,7 @@ class CrispProvider extends React.Component {
         tableDataLoading: false,
         selectedRows: [],
       })
-      this.defaultColumns = data.columns
+      this.defaultColumns = (data.columns || []).map(addValueRenderer)
     }
 
     request.send()
